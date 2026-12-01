@@ -4,33 +4,7 @@ in `setups/simple` in number of simple idealised configuration are stored either
 as jupyter notebook or python script.
 
 
-# idealised coupled setups
 
-a few more complex idealised experiments are found in:
-
-`setups/acc_coupled` spectral wave model coupled to ocean model, channel model with North Atlantic basin attached
-
-`setups/langmuir` spectral wave model coupled to ocean model, single column wave model, LES ocean model
-
-`setups/hs_atmos`  stand-alone Held/Suarez idealised atmosphere configuration
-
-`setups/hs_coupled`  Held/Suarez idealised atmosphere coupled to surface wave and ocean model
-
-
-# realistic coupled setups
-
-Wave-ocean coupled configurations of pyOM3: a spectral wave model
-(`wim_realistic`) on the same horizontal grid as a primitive-equation ocean
-(`pe_realistic`), or on an integer coarsening of it, with the ocean carrying
-the Lagrangian mean velocity.
-
-`setups/coupled_common/`  driver, coupler, the shared model classes
-
-`setups/forcing_common/`  the forcing plug-ins and the input readers
-
-`setups/icon_0.33deg/`   eddy-permitting surface-wave/ocean model
-
-`setups/icon_0.1deg/`    eddy-resolving surface-wave/ocean model
 
 
 On Levante the same thing is flatter: one directory per RUN beside
@@ -50,50 +24,6 @@ puts the current directory LAST on the path, so a stale copy of a coupler
 file left in a run directory cannot shadow the shared one. `PYOM3_ROOT`
 overrides where the package is found, for a machine where `pyOM3` does not
 sit one level above `setups/`.
-
-## The configurations
-
-| directory | setup module | grid | dt | levels | notes |
-|---|---|---|---|---|---|
-| `global4_era5/` | `global4_setup.py` | 90 x 40, 4 deg | 3600 s | 45 | the test bed; isoneutral + GM |
-| `icon_1.5deg/` | `icon15_setup.py` | 240 x 153, 1.5 deg | 1800 s | 40 | Icon R2B4 derived |
-| `icon_0.33deg/` | `icon033_setup.py` | 1080 x 689, 1/3 deg | 216 s | 128 | eddy permitting |
-| `icon_0.1deg/` | `icon01_setup.py` | 3600 x 2295, 1/10 deg | 144 s | 128 | eddy resolving; needs `EXP_VADV_SUB_CYCLING 2`, `EXP_OCEAN_AB 3` |
-| `pop/` | `pop_era5.py` | 3600 x 2163, 1/10 deg | 216 s | 42 | ocean alone, its own driver |
-
-The others in this directory are not ERA5-forced global configurations and do
-not use the machinery described below: `acc/` and `coupled_acc/` (the
-idealised ACC channel), `column/`, `langmuir/`, `hs_atmos/` and `hs_coupled/`
-(the Held-Suarez atmosphere and its coupled version).
-
-**Resolution against the Icon source grids.** icon033 and icon01 are
-interpolated from the Icon-O R2B7 and R2B8 grids onto Mercator grids, so
-their cells are square and shrink with cos(latitude). The Icon triangles
-are nearly uniform, about 20 km (R2B7) and 10 km (R2B8) by Icon's nominal
-measure. That measure is too fine for a comparison with a quadrilateral
-grid. Danilov (2022, JAMES) shows that the triangle height
-h = 1.32 sqrt(cell area) is the length that compares with a quadrilateral
-cell side. This gives the Icon columns of the table.
-
-| latitude | R2B7, h | icon033 | R2B8, h | icon01 |
-|---|---|---|---|---|
-| equator | 26 km | 37 km | 13 km | 11.1 km |
-| 60 deg | 26 km | 18.6 km | 13 km | 5.6 km |
-| 70 deg | 26 km | 12.7 km | 13 km | 3.8 km |
-| 78.5 deg S, southern edge | 26 km | 7.4 km | 13 km | 2.2 km |
-
-The dynamical effective resolution of the Icon-O triangular C-grid is
-coarser still than h, because its spurious modes share the short scales
-with the physical modes and have to be damped (Korn and Danilov 2017, JCP).
-So icon033 is coarser than R2B7 only equatorward of about 45 deg. icon01 is
-finer than R2B8 at all latitudes. Poleward of those latitudes both grids
-resolve the flow more finely than the Icon bathymetry they carry.
-
-Each has a `spinup` (ocean alone, repeat-year ERA5), an `ocean` branch
-(interannual, ocean alone) and a `coupled` branch (the same period and the
-same ocean start, with waves), so the last two differ in the wave model and
-nothing else. One batch script serves all three and takes the mode from the
-directory name.
 
 ## The division of labour
 
